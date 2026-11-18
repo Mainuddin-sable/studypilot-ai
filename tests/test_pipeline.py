@@ -1,6 +1,6 @@
 
 import uuid
-
+import pytest
 import pymupdf
 
 from backend.ingestion.pipeline import ingest_pdf
@@ -61,3 +61,16 @@ def test_complete_pdf_ingestion_pipeline(tmp_path):
     finally:
         # Clean up test data
         delete_user_documents(user_id)
+
+def test_ingest_pdf_rejects_empty_user_id(tmp_path):
+    pdf_path = tmp_path / "test.pdf"
+
+    with pytest.raises(ValueError, match="user_id cannot be empty"):
+        ingest_pdf(str(pdf_path), "")
+
+
+def test_ingest_pdf_rejects_missing_file():
+    with pytest.raises(FileNotFoundError, match="PDF not found"):
+        ingest_pdf("missing.pdf", "test_user")
+
+
