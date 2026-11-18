@@ -37,3 +37,13 @@ Currently in initial setup and development.
 ## Running locally
 
 Setup and execution instructions will be added as components are implemented and tested.
+
+## Development
+
+### Run tests
+
+Run this command in the terminal:
+
+    python -m pytest tests/ -v
+
+This project uses Git for version control.
