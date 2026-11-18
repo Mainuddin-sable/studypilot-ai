@@ -76,3 +76,20 @@ def test_invalid_chunk_size():
 def test_invalid_overlap():
     with pytest.raises(ValueError):
         chunk_pages([], "test.pdf", chunk_size=100, overlap=100)
+
+def test_empty_pages_return_no_chunks():
+    chunks = chunk_pages([], "empty.pdf")
+    assert chunks == []
+
+
+def test_blank_page_is_skipped():
+    pages = [
+        {"page_number": 1, "text": "   "},
+        {"page_number": 2, "text": "Machine learning content"}
+    ]
+
+    chunks = chunk_pages(pages, "notes.pdf")
+
+    assert len(chunks) == 1
+    assert chunks[0]["page_number"] == 2
+    assert chunks[0]["text"] == "Machine learning content"
