@@ -1,0 +1,38 @@
+FROM python:3.11.9-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    HF_HOME=/opt/huggingface \
+    HF_HUB_DISABLE_TELEMETRY=1 \
+    APP_ENV=production
+
+WORKDIR /app
+
+COPY requirements-deploy.lock /tmp/requirements-deploy.lock
+RUN python -m pip install --no-cache-dir -r /tmp/requirements-deploy.lock
+
+# Bake a fixed public model revision into the image. At runtime, model loading
+# is offline-only so clean deployments do not depend on Hugging Face access.
+ARG HF_MODEL_REVISION=1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+RUN python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='sentence-transformers/all-MiniLM-L6-v2', revision='${HF_MODEL_REVISION}')"
+
+ENV HF_HUB_OFFLINE=1 \
+    TRANSFORMERS_OFFLINE=1
+
+COPY backend/ /app/backend/
+
+RUN groupadd --system --gid 10001 studypilot \
+    && useradd --system --uid 10001 --gid studypilot --home-dir /home/studypilot studypilot \
+    && mkdir -p /app/data \
+    && chown -R studypilot:studypilot /app/data /home/studypilot
+
+USER studypilot
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=45s --retries=3 \
+    CMD python -c "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.getenv('PORT', '8000') + '/api/health', timeout=3)" || exit 1
+
+# Set FORWARDED_ALLOW_IPS to the actual trusted proxy IP/network. Do not use
+# '*' when the API port can be reached by untrusted clients.
+CMD ["sh", "-c", "exec python -m uvicorn backend.api:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips \"${FORWARDED_ALLOW_IPS:?Set FORWARDED_ALLOW_IPS to the trusted proxy IP/network}\""]

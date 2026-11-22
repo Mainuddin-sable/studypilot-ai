@@ -1,4 +1,6 @@
 
+import uuid
+
 from backend.database.vector_store import (
     store_chunks,
     search_chunks,
@@ -13,7 +15,7 @@ embedding_2 = [0.0, 1.0] + [0.0] * 382
 
 def test_store_and_search_chunks():
 
-    user_id = "test_student_001"
+    user_id = f"test_student_{uuid.uuid4().hex}"
 
     chunks = [
         {
@@ -30,23 +32,26 @@ def test_store_and_search_chunks():
 
     embeddings = [embedding_1, embedding_2]
 
-    stored_count = store_chunks(user_id, chunks, embeddings)
+    try:
+        stored_count = store_chunks(user_id, chunks, embeddings)
 
-    assert stored_count == 2
+        assert stored_count == 2
 
-    results = search_chunks(
-        user_id,
-        embedding_1,
-        n_results=2
-    )
+        results = search_chunks(
+            user_id,
+            embedding_1,
+            n_results=2
+        )
 
-    assert len(results) == 2
-    assert results[0]["filename"] == "machine_learning.pdf"
+        assert len(results) == 2
+        assert results[0]["filename"] == "machine_learning.pdf"
+    finally:
+        delete_user_documents(user_id)
 
 
 def test_delete_user_documents():
 
-    user_id = "test_student_002"
+    user_id = f"delete_test_{uuid.uuid4().hex}"
 
     chunks = [
         {
@@ -70,7 +75,19 @@ def test_delete_user_documents():
     assert results == []
 
 
-import uuid
+def test_search_keeps_same_page_candidates_for_retrieval_ranking():
+    user_id = f"same_page_test_{uuid.uuid4().hex}"
+    chunks = [
+        {"text": "A first passage on page one.", "filename": "notes.pdf", "page_number": 1},
+        {"text": "A second passage on page one.", "filename": "notes.pdf", "page_number": 1},
+    ]
+    try:
+        store_chunks(user_id, chunks, [embedding_1, embedding_2])
+        results = search_chunks(user_id, embedding_1, n_results=2)
+        assert len(results) == 2
+        assert {item["page_number"] for item in results} == {1}
+    finally:
+        delete_user_documents(user_id)
 
 
 def test_user_data_isolation():

@@ -94,13 +94,17 @@ def store_chunks(
     return len(chunks)
 
 
+
 def search_chunks(
     user_id: str,
     query_embedding: list[float],
     n_results: int = 3
 ) -> list[dict]:
     """
-    Search for relevant chunks belonging to one user.
+    Search for candidate chunks within one user's documents.
+
+    Keep same-page candidates here so the retriever can rank their text
+    before selecting a diverse set of source pages.
     """
 
     if not user_id or not user_id.strip():
@@ -114,22 +118,27 @@ def search_chunks(
 
     collection = get_collection()
 
+    # Retrieve extra candidates for selection
     results = collection.query(
         query_embeddings=[query_embedding],
-        n_results=n_results,
+        n_results=min(n_results * 3, collection.count()),
         where={"user_id": user_id}
     )
 
     retrieved_chunks = []
 
     for index in range(len(results["ids"][0])):
+        metadata = results["metadatas"][0][index]
+
         retrieved_chunks.append({
             "text": results["documents"][0][index],
-            "filename": results["metadatas"][0][index]["filename"],
-            "page_number": results["metadatas"][0][index]["page_number"]
+            "filename": metadata["filename"],
+            "page_number": metadata["page_number"],
+            "distance": results["distances"][0][index]
         })
 
     return retrieved_chunks
+
 
 
 def delete_user_documents(user_id: str) -> int:

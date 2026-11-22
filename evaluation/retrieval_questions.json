@@ -1,0 +1,62 @@
+[
+  {
+    "question": "What are nominal, ordinal, interval, and ratio measures?",
+    "expected_pages": [13, 14, 15]
+  },
+  {
+    "question": "What is the difference between a sample and a population?",
+    "expected_pages": [19, 20]
+  },
+  {
+    "question": "What is sampling bias?",
+    "expected_pages": [22]
+  },
+  {
+    "question": "What are decision trees?",
+    "expected_pages": [311, 312, 313]
+  },
+  {
+    "question": "What is descriptive statistics and what is its purpose?",
+    "expected_pages": [27, 28]
+  },
+  {
+    "question": "Why is the average sensitive to outliers?",
+    "expected_pages": [28]
+  },
+  {
+    "question": "What are events and sample space in probability theory?",
+    "expected_pages": [47, 48]
+  },
+  {
+    "question": "Why do we use linear regression?",
+    "expected_pages": [135, 136]
+  },
+  {
+    "question": "What is logistic regression used for when the outcome is binary?",
+    "expected_pages": [187, 188]
+  },
+  {
+    "question": "What is a confusion matrix?",
+    "expected_pages": [247, 248]
+  },
+  {
+    "question": "What is overfitting in machine learning?",
+    "expected_pages": [260, 261]
+  },
+  {
+    "question": "What is TF-IDF and why is it used?",
+    "expected_pages": [363, 364]
+  },
+  {
+    "question": "What is gradient descent used for?",
+    "expected_pages": [413, 414]
+  },
+  {
+    "question": "What is unsupervised learning?",
+    "expected_pages": [436]
+  },
+  {
+    "question": "What is Principal Component Analysis (PCA) used for?",
+    "expected_pages": [448, 449]
+  }
+]

@@ -26,7 +26,10 @@ def get_embedding_model():
     global _model
 
     if _model is None:
-        _model = SentenceTransformer(MODEL_NAME)
+        # The model is already part of StudyPilot's local runtime cache. Load
+        # it without remote metadata checks so retrieval works on restricted
+        # networks and does not stall while Hugging Face retries.
+        _model = SentenceTransformer(MODEL_NAME, local_files_only=True)
 
     return _model
 
